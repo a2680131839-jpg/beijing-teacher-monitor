@@ -1,10 +1,10 @@
-# 北京市中小学舞蹈与艺术教师招聘 & 拟聘公示监测源配置 (v2.0)
+﻿# 北京市中小学舞蹈与艺术教师招聘 & 拟聘公示监测源配置 (v2.0)
 spreadsheet_id: "1pumTqJvpqWDGk0DpWsteBP_69fhIsQa1lFjzc8moImA"
 worksheets:
   live_postings: "实时招聘动态与岗位要求库 (Live Postings)"
   overview: "全市全域中小学招考总览"
   target_schools: "重点目标校监测"
-  hired_roster: "📊 近两年录用人员背景与大数据透视 (2024-2026 S"
+  hired_roster: "📊 近两年录用人员背景与大数据透视 (2024-2026 Stats)"
 
 keywords:
   include_any:
