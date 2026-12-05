@@ -2,8 +2,8 @@ name: Beijing Teacher Daily Inspect
 
 on:
   schedule:
-    # 每天北京时间 09:00 (UTC 01:00) 自动执行
-    - cron: "0 1 * * *"
+    # 每天北京时间 09:00 (UTC 01:00) 和 18:00 (UTC 10:00) 自动双巡检
+    - cron: "0 1,10 * * *"
   workflow_dispatch:
     inputs:
       force_rebuild:
@@ -30,7 +30,10 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run daily inspection & sync
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Run daily inspection & roster sync
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
@@ -50,6 +53,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore: daily teacher recruitment sync ($(date -u +'%Y-%m-%d'))"
+            git commit -m "chore: automated teacher & roster sync ($(date -u +'%Y-%m-%d %H:%M UTC'))"
             git push
           fi

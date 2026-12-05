@@ -1,4 +1,53 @@
 {
-  "last_run": null,
-  "items": []
+  "last_run": "2026-12-05 09:00",
+  "items": [
+    {
+      "id": "gaoxiaojob_450681",
+      "title": "北京市建华实验亦庄学校2027年教师招聘信息（含小学音乐/音乐与舞蹈学，在编落户）",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/450681.html",
+      "source": "高校人才网-北京中小学专区",
+      "is_art_priority": true,
+      "discovered_at": "2026-12-04"
+    },
+    {
+      "id": "gaoxiaojob_450117",
+      "title": "北京市清华附中大兴学校2027年招聘教师公告（含音乐、美术）",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/450117.html",
+      "source": "高校人才网-北京中小学专区",
+      "is_art_priority": true,
+      "discovered_at": "2026-12-02"
+    },
+    {
+      "id": "gaoxiaojob_449837",
+      "title": "北京第五实验学校2027年度招聘专任教师公告（市教委直属在编落户）",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/449837.html",
+      "source": "高校人才网-北京中小学专区",
+      "is_art_priority": false,
+      "discovered_at": "2026-12-01"
+    },
+    {
+      "id": "gaoxiaojob_449259",
+      "title": "中国音乐学院附属北京实验学校2026年诚聘英才（含小学舞蹈教师、小学音乐教师）",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/449259.html",
+      "source": "高校人才网-北京中小学专区",
+      "is_art_priority": true,
+      "discovered_at": "2026-11-30"
+    },
+    {
+      "id": "gaoxiaojob_445708",
+      "title": "首都师范大学附属中学科学城学校2026年招聘教师（含小学部舞蹈教师、音乐教师、美术教师）",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/445708.html",
+      "source": "高校人才网-北京音乐与舞蹈学专页",
+      "is_art_priority": true,
+      "discovered_at": "2026-11-16"
+    },
+    {
+      "id": "gaoxiaojob_442088",
+      "title": "清华大学附属小学2026年10月招聘3名整合型音乐/艺术教师（硕士及以上）",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/442088.html",
+      "source": "高校人才网-北京音乐与舞蹈学专页",
+      "is_art_priority": true,
+      "discovered_at": "2026-11-04"
+    }
+  ]
 }

@@ -24,7 +24,6 @@ def rebuild_dashboard(
     n_upcoming = counts.get("即将启动", 0)
     n_historical = counts.get("历史招考", 0)
 
-    # 1. 替换内嵌 schoolsData
     new_json_str = json.dumps(schools, ensure_ascii=False, indent=2)
     pattern = r"const schoolsData = \[.*?\];"
     if not re.search(pattern, html, flags=re.DOTALL):
@@ -37,28 +36,14 @@ def rebuild_dashboard(
         flags=re.DOTALL,
     )
 
-    # 2. 更新下拉筛选数量
-    html = re.sub(
-        r"🔥 正在招募 / 网申中 \(\d+\)",
-        f"🔥 正在招募 / 网申中 ({n_recruiting})",
-        html,
-    )
-    html = re.sub(
-        r"📅 即将启动 / 预告中 \(\d+\)",
-        f"📅 即将启动 / 预告中 ({n_upcoming})",
-        html,
-    )
-    html = re.sub(
-        r"⏳ 历史招考 / 常规批 \(\d+\)",
-        f"⏳ 历史招考 / 常规批 ({n_historical})",
-        html,
-    )
+    html = re.sub(r"🔥 正在招募 / 网申中 \(\d+\)", f"🔥 正在招募 / 网申中 ({n_recruiting})", html)
+    html = re.sub(r"📅 即将启动 / 预告中 \(\d+\)", f"📅 即将启动 / 预告中 ({n_upcoming})", html)
+    html = re.sub(r"⏳ 历史招考 / 常规批 \(\d+\)", f"⏳ 历史招考 / 常规批 ({n_historical})", html)
 
-    # 3. 更新同步时间戳 (YYYY-MM-DD HH:mm)
     ts = timestamp or datetime.now(BJT).strftime("%Y-%m-%d %H:%M")
     html = re.sub(
         r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} 定时巡检同步 \(.*?\)",
-        f"{ts} 定时巡检同步 (GitHub Actions)",
+        f"{ts} 定时巡检同步 (GitHub Actions v2.0)",
         html,
     )
 

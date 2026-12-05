@@ -1,4 +1,4 @@
-"""可选推送通知模块：支持飞书 / 钉钉 / Server酱 Webhook（有新增或状态流转时才打扰）。"""
+"""可选推送通知模块：支持飞书 / Server酱 Webhook（有新增或录用公示时才打扰）。"""
 
 from __future__ import annotations
 
@@ -13,17 +13,29 @@ logger = logging.getLogger(__name__)
 
 def format_report(
     new_events: list[dict[str, Any]],
+    new_rosters: list[dict[str, Any]],
+    new_hires: list[dict[str, str]],
     expired_schools: list[dict[str, Any]],
     stats: dict[str, int] | None,
 ) -> str:
-    lines = ["【北京中小学舞蹈与艺术教师招聘 · 自动巡检简报】"]
+    lines = ["【北京中小学舞蹈与艺术教师招聘 · 自动巡检简报 v2.0】"]
     if new_events:
-        lines.append(f"\n🆕 本次新发现 {len(new_events)} 条招考公告：")
+        lines.append(f"\n🆕 新发现 {len(new_events)} 条招考公告：")
         for ev in new_events[:15]:
             tag = "🎯[艺术高优]" if ev.get("is_art_priority") else "📌[综合]"
             lines.append(f"- {tag} {ev['title']} ({ev['source']})\n  {ev['url']}")
     else:
         lines.append("\n✅ 本次巡检未发现新的招考公告。")
+
+    if new_rosters:
+        lines.append(f"\n📋 新发现 {len(new_rosters)} 条拟聘/落户公示：")
+        for r in new_rosters[:10]:
+            lines.append(f"- {r['title']} ({r['source']})\n  {r['url']}")
+
+    if new_hires:
+        lines.append(f"\n🎓 新提取入库 {len(new_hires)} 名真实录用人员背景：")
+        for h in new_hires[:10]:
+            lines.append(f"- {h['name']} | {h['school']} | {h['degree']} | {h['university']}")
 
     if expired_schools:
         lines.append(f"\n⏳ 自动归档已截止岗位 {len(expired_schools)} 所：")
@@ -39,7 +51,6 @@ def format_report(
 
 
 def send_webhook_if_configured(title: str, body: str) -> bool:
-    """按环境变量自动选择 Webhook 发送通知；未配置时仅打印日志。"""
     feishu_url = os.environ.get("FEISHU_WEBHOOK_URL", "").strip()
     if feishu_url:
         resp = requests.post(

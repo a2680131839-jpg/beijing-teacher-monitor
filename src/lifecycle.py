@@ -3,17 +3,14 @@
 from __future__ import annotations
 
 import json
-import re
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any
 
 BJT = timezone(timedelta(hours=8))
-DEADLINE_RE = re.compile(r"(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})")
 
 
 def extract_deadline(school: dict[str, Any]) -> date | None:
-    """优先读取显式 deadline 字段 (YYYY-MM-DD)，其次尝试从 status_desc/batch 解析。"""
     explicit = school.get("deadline")
     if explicit:
         try:
@@ -27,7 +24,6 @@ def transition_expired_postings(
     schools_path: Path,
     today: date | None = None,
 ) -> list[dict[str, Any]]:
-    """检查并流转已截止岗位，返回发生变更的学校记录列表。"""
     today = today or datetime.now(BJT).date()
     schools: list[dict[str, Any]] = json.loads(schools_path.read_text(encoding="utf-8"))
     changed: list[dict[str, Any]] = []
