@@ -1,9 +1,10 @@
-"""通过 Google Sheets API (gspread) 精确同步变更行与拟聘名册，零样式破坏 (v2.0)。"""
+"""通过 Google Sheets API (gspread) 精确同步学校动态与拟聘名册，带远程去重与零样式破坏 (v2.2)。"""
 
 from __future__ import annotations
 
 import json
 import os
+import re
 from typing import Any
 
 
@@ -15,12 +16,11 @@ def make_hyperlink(url: str, label: str) -> str:
     return f'=HYPERLINK("{clean_url}", "{clean_label}")'
 
 
+def _norm_school(school: str) -> str:
+    return re.sub(r"\s*[（(][^）)]+[）)]", "", (school or "")).strip()
+
+
 def build_row_updates(school: dict[str, Any]) -> dict[str, dict[str, str]]:
-    """
-    严格对齐当前 Google Sheets 实际列结构：
-    - 实时招聘动态与岗位要求库: F=编制, G=批次, H=官网, I=网申, L=意向, M=状态
-    - 全市全域中小学招考总览: H=招聘归属批次, J=官网, K=申报系统
-    """
     row = int(school["seq_num"]) + 1
     official_formula = make_hyperlink(school.get("official_url", ""), "🌐 官网直达")
     apply_label = "🔗 申报入口(已截止)" if school.get("status") == "历史招考" else "🔗 申报入口"
@@ -44,7 +44,6 @@ def build_row_updates(school: dict[str, Any]) -> dict[str, dict[str, str]]:
 
 
 def build_roster_row(record: dict[str, str]) -> list[str]:
-    """生成与 `📊 近两年录用人员背景与大数据透视` A28:H50 完全一致的 8 列行。"""
     return [
         record["name"],
         record["school"],
@@ -57,11 +56,17 @@ def build_roster_row(record: dict[str, str]) -> list[str]:
     ]
 
 
+def _find_worksheet(sh, target_name: str, fallback_keyword: str):
+    for ws in sh.worksheets():
+        if ws.title == target_name or ws.title.startswith(target_name) or fallback_keyword in ws.title:
+            return ws
+    raise RuntimeError(f"未找到工作表: {target_name}")
+
+
 def _open_spreadsheet(spreadsheet_id: str):
     creds_raw = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
     if not creds_raw:
-        raise RuntimeError("未配置环境变量 GOOGLE_SERVICE_ACCOUNT_JSON，跳过 Google Sheets 同步。")
-
+        return None
     import gspread
     from google.oauth2.service_account import Credentials
 
@@ -93,26 +98,39 @@ def sync_changed_schools(
         for cell, val in updates["overview"].items():
             overview_batch.append({"range": cell, "values": [[val]]})
 
-    roster_rows = [build_roster_row(r) for r in new_hires]
-
     if dry_run:
-        print(
-            f"[DRY-RUN] 计划更新 {len(changed_schools)} 所学校，"
-            f"追加 {len(roster_rows)} 条拟聘人员背景记录。"
-        )
-        return {"schools_updated": len(changed_schools), "hires_appended": len(roster_rows)}
+        return {"schools_updated": len(changed_schools), "hires_appended": len(new_hires)}
 
     sh = _open_spreadsheet(spreadsheet_id)
+    if sh is None:
+        print("[SKIP] 未配置 GOOGLE_SERVICE_ACCOUNT_JSON，跳过 Google Sheets 同步。")
+        return {"schools_updated": 0, "hires_appended": 0}
+
     if changed_schools:
-        sh.worksheet(worksheet_names["live_postings"]).batch_update(
+        _find_worksheet(sh, worksheet_names["live_postings"], "实时招聘动态").batch_update(
             live_batch, value_input_option="USER_ENTERED"
         )
-        sh.worksheet(worksheet_names["overview"]).batch_update(
+        _find_worksheet(sh, worksheet_names["overview"], "全市全域中小学招考总览").batch_update(
             overview_batch, value_input_option="USER_ENTERED"
         )
 
-    if roster_rows:
-        ws_roster = sh.worksheet(worksheet_names["hired_roster"])
-        ws_roster.append_rows(roster_rows, value_input_option="USER_ENTERED", table_range="A28:H50")
+    appended_count = 0
+    if new_hires:
+        ws_roster = _find_worksheet(sh, worksheet_names["hired_roster"], "近两年录用人员背景")
+        existing_vals = ws_roster.get("A28:B500")
+        remote_keys = {
+            (r[0].strip(), _norm_school(r[1]))
+            for r in existing_vals
+            if len(r) >= 2 and r[0].strip()
+        }
+        dedup_rows = []
+        for rec in new_hires:
+            key = (rec["name"].strip(), _norm_school(rec["school"]))
+            if key not in remote_keys:
+                remote_keys.add(key)
+                dedup_rows.append(build_roster_row(rec))
+        if dedup_rows:
+            ws_roster.append_rows(dedup_rows, value_input_option="USER_ENTERED", table_range="A28:H500")
+            appended_count = len(dedup_rows)
 
-    return {"schools_updated": len(changed_schools), "hires_appended": len(roster_rows)}
+    return {"schools_updated": len(changed_schools), "hires_appended": appended_count}
