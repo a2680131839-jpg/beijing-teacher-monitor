@@ -1,0 +1,49 @@
+# 北京市中小学舞蹈与艺术教师招聘监测源配置
+spreadsheet_id: "1pumTqJvpqWDGk0DpWsteBP_69fhIsQa1lFjzc8moImA"
+worksheets:
+  live_postings: "实时招聘动态与岗位要求库 (Live Postings)"
+  overview: "全市全域中小学招考总览"
+  target_schools: "重点目标校监测"
+  hired_roster: "近两年录用人员背景与大数据透视"
+
+keywords:
+  include_any:
+    - "舞蹈"
+    - "音乐"
+    - "艺术"
+    - "美术"
+    - "美育"
+    - "戏剧"
+    - "教师"
+    - "中小学"
+    - "教育委员会"
+    - "附属中学"
+    - "附属小学"
+    - "实验学校"
+  priority_art:
+    - "舞蹈"
+    - "音乐与舞蹈"
+    - "艺术"
+    - "美育"
+    - "音乐"
+    - "美术"
+    - "戏剧"
+  exclude_any:
+    - "保安"
+    - "保洁"
+    - "厨师"
+    - "驾驶员"
+
+sources:
+  - name: "北京市人社局-事业单位公开招聘"
+    url: "https://rsj.beijing.gov.cn/xxgk/gkzp/"
+    type: "html_list"
+    base_url: "https://rsj.beijing.gov.cn/xxgk/gkzp/"
+  - name: "高校人才网-北京中小学专区"
+    url: "https://www.gaoxiaojob.com/column/286.html"
+    type: "html_list"
+    base_url: "https://www.gaoxiaojob.com"
+  - name: "北京市教委-通知公告"
+    url: "https://jw.beijing.gov.cn/tzgg/"
+    type: "html_list"
+    base_url: "https://jw.beijing.gov.cn/tzgg/"

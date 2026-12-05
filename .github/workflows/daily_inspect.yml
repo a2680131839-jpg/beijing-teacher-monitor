@@ -1,0 +1,55 @@
+name: Beijing Teacher Daily Inspect
+
+on:
+  schedule:
+    # 每天北京时间 09:00 (UTC 01:00) 自动执行
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+    inputs:
+      force_rebuild:
+        description: "强制重建前端看板"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+jobs:
+  inspect-and-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run daily inspection & sync
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+        run: |
+          if [ "${{ github.event.inputs.force_rebuild }}" = "true" ]; then
+            python -m src.run_daily --force-rebuild
+          else
+            python -m src.run_daily
+          fi
+
+      - name: Commit updated data & GitHub Pages dashboard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ docs/index.html
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: daily teacher recruitment sync ($(date -u +'%Y-%m-%d'))"
+            git push
+          fi
