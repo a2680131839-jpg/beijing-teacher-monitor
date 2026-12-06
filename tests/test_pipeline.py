@@ -27,6 +27,19 @@ class TestPipelineV22(unittest.TestCase):
             )
         )
 
+        self.assertTrue(
+            is_real_article_url(
+                "https://m.bjbys.net.cn/c/2026-11-04/313742.shtml",
+                "北京市东城区教育委员会所属事业单位2026年第三批公开招聘公告",
+            )
+        )
+        self.assertTrue(
+            is_real_article_url(
+                "https://jy.bsu.edu.cn/front/showContent.jspa?channelId=695&contentId=104838",
+                "北京体育大学2026年秋季教育专场校园双选会邀请函",
+            )
+        )
+
     def test_roster_extracts_real_date_and_filters_kindergarten(self):
         sample_html = """
         <p>发布日期：2026-06-23 08:41:45</p>

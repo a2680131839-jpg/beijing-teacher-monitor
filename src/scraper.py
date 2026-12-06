@@ -34,6 +34,10 @@ VALID_ARTICLE_PATTERNS = (
     re.compile(r"Notice\?id=\d+", re.IGNORECASE),
     re.compile(r"/202\d{3}/[a-z0-9_]+\.(?:s?html|htm)$", re.IGNORECASE),
     re.compile(r"/tzgg/[a-z0-9]{16,}\.htm$", re.IGNORECASE),
+    re.compile(r"/c/202\d-\d{2}-\d{2}/\d+\.shtml$"),
+    re.compile(r"/xwzx/tzgg/\d+\.html?$"),
+    re.compile(r"showContent\.jspa\?.*contentId=\d+"),
+    re.compile(r"/html/\w+/tzgg/202\d/\d+/\d+\.html$"),
 )
 
 NAV_JUNK_TITLES = (
