@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-20 23:28",
+  "last_updated": "2026-12-21 14:34",
   "records": [
     {
       "name": "张傲生",
@@ -710,6 +710,16 @@
       "hukou": "公办在编 (详见公示)",
       "date": "2026-06-23",
       "source_url": "https://www.bnds.cn/2026/notice_0623/756.html"
+    },
+    {
+      "name": "张朝宾",
+      "school": "北京市门头沟区教育委员会",
+      "role": "校长",
+      "degree": "硕士研究生",
+      "university": "详见官方公示",
+      "hukou": "公办在编 (详见公示)",
+      "date": "2026-12-21",
+      "source_url": "https://www.bjmtg.gov.cn/bjmtg/zwxx/zwgg/202612/45b4aa44eda0497da2ac11edcc7e50ee.shtml"
     }
   ]
 }
